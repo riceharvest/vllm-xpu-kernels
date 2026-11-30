@@ -3,6 +3,9 @@
 #ifdef VLLM_MOE_ENABLED
   #include "xpu/grouped_gemm/grouped_gemm_interface.h"
   #include "xpu/grouped_gemm/moe_shared_fused_interface.h"
+  #ifdef VLLM_XPU_ENABLE_XE2
+    #include "xpu/grouped_gemm/xe_2/inkling2_xe2.h"
+  #endif
 #endif
 #include "xpu/lora/lora_ops.h"
 
@@ -79,6 +82,78 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, xpu_ops) {
       "moe_shared_fused_decode_interface",
       torch::kXPU,
       &moe_shared_fused_decode_interface);
+
+  xpu_ops.def(
+      "inkling2_fused_route_xe2(Tensor x, Tensor gate_weight, Tensor bias, "
+      "int topk, float route_scale, int expert_lo, int expert_hi, "
+      "Tensor? is_padding) -> (Tensor, Tensor)");
+  xpu_ops.impl(
+      "inkling2_fused_route_xe2", torch::kXPU, &inkling2_fused_route_xe2);
+
+  xpu_ops.def(
+      "inkling2_nvfp4_w13_swiglu_xe2(Tensor x, Tensor ids, Tensor weights, "
+      "Tensor w13_packed, Tensor w13_scale, Tensor w13_outer, "
+      "float gate_cap, float up_cap) -> Tensor");
+  xpu_ops.impl(
+      "inkling2_nvfp4_w13_swiglu_xe2",
+      torch::kXPU,
+      &inkling2_nvfp4_w13_swiglu_xe2);
+
+  xpu_ops.def(
+      "inkling2_nvfp4_w2_combine_xe2(Tensor act, Tensor ids, "
+      "Tensor w2_packed, Tensor w2_scale, Tensor w2_outer) -> Tensor");
+  xpu_ops.impl(
+      "inkling2_nvfp4_w2_combine_xe2",
+      torch::kXPU,
+      &inkling2_nvfp4_w2_combine_xe2);
+
+  xpu_ops.def(
+      "inkling2_nvfp4_moe_grouped_xe2(Tensor x, Tensor ids, Tensor weights, "
+      "Tensor w13_packed, Tensor w13_scale, Tensor w13_outer, "
+      "Tensor w2_packed, Tensor w2_scale, Tensor w2_outer, "
+      "float gate_cap, float up_cap) -> Tensor");
+  xpu_ops.impl(
+      "inkling2_nvfp4_moe_grouped_xe2",
+      torch::kXPU,
+      &inkling2_nvfp4_moe_grouped_xe2);
+
+  xpu_ops.def(
+      "inkling2_mxfp8_w13_swiglu_xe2(Tensor x, Tensor ids, Tensor weights, "
+      "Tensor w13_fp8, Tensor w13_scale, "
+      "float gate_cap, float up_cap) -> Tensor");
+  xpu_ops.impl(
+      "inkling2_mxfp8_w13_swiglu_xe2",
+      torch::kXPU,
+      &inkling2_mxfp8_w13_swiglu_xe2);
+
+  xpu_ops.def(
+      "inkling2_mxfp8_w2_combine_xe2(Tensor act, Tensor ids, "
+      "Tensor w2_fp8, Tensor w2_scale) -> Tensor");
+  xpu_ops.impl(
+      "inkling2_mxfp8_w2_combine_xe2",
+      torch::kXPU,
+      &inkling2_mxfp8_w2_combine_xe2);
+
+  xpu_ops.def(
+      "inkling2_mxfp8_moe_grouped_xe2(Tensor x, Tensor ids, Tensor weights, "
+      "Tensor w13_fp8, Tensor w13_scale, Tensor w2_fp8, Tensor w2_scale, "
+      "float gate_cap, float up_cap) -> Tensor");
+  xpu_ops.impl(
+      "inkling2_mxfp8_moe_grouped_xe2",
+      torch::kXPU,
+      &inkling2_mxfp8_moe_grouped_xe2);
+
+  xpu_ops.def("inkling2_bf16_gemv_xe2(Tensor x, Tensor w) -> Tensor");
+  xpu_ops.impl("inkling2_bf16_gemv_xe2", torch::kXPU, &inkling2_bf16_gemv_xe2);
+
+  xpu_ops.def(
+      "inkling2_conv_mix_xe2(Tensor x, Tensor conv_weight, Tensor(a!) cache, "
+      "Tensor positions, Tensor block_table, Tensor seq_idx, "
+      "Tensor slot_mapping, Tensor query_start, int stream_offset, "
+      "int stream_width, Tensor(b!) conv_out, Tensor? residual, "
+      "Tensor? addend, Tensor stack, Tensor? last, Tensor queries, "
+      "Tensor? norm_weight, float norm_eps, float eps) -> Tensor");
+  xpu_ops.impl("inkling2_conv_mix_xe2", torch::kXPU, &inkling2_conv_mix_xe2);
   #endif
 #endif
 
