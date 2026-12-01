@@ -472,6 +472,13 @@ void fused_input_norm(
     torch::Tensor& weight,
     torch::Tensor& bias);
 
+void block_attn_res(
+    torch::Tensor& out,
+    const torch::Tensor& query,
+    const torch::Tensor& block_states,
+    const torch::Tensor& partial_state,
+    double eps);
+
 std::tuple<torch::Tensor, torch::Tensor, torch::Tensor> compact_sampling_mask(
     const torch::Tensor& logits,
     const torch::Tensor& cu_num_logits,

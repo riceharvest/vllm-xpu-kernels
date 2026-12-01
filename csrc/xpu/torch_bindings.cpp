@@ -419,6 +419,11 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, xpu_ops) {
       "vmm_tensor_from_ptr(int ptr, int num_bytes, int device_index) -> "
       "Tensor");
   xpu_ops.impl("vmm_tensor_from_ptr", &vmm_tensor_from_ptr);
+
+  xpu_ops.def(
+      "block_attn_res(Tensor(a!) out, Tensor query, Tensor block_states, "
+      "Tensor partial_state, float eps=1e-6) -> ()");
+  xpu_ops.impl("block_attn_res", torch::kXPU, &block_attn_res);
 }
 
 REGISTER_EXTENSION(TORCH_EXTENSION_NAME)
