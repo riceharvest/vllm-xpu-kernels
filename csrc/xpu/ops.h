@@ -472,6 +472,15 @@ void fused_input_norm(
     torch::Tensor& weight,
     torch::Tensor& bias);
 
+void message_gate(
+    torch::Tensor& out,
+    const torch::Tensor& h,
+    const torch::Tensor& msg,
+    const torch::Tensor& down_w,
+    const torch::Tensor& forget_w,
+    const torch::Tensor& gain_w,
+    double eps);
+
 std::tuple<torch::Tensor, torch::Tensor, torch::Tensor> compact_sampling_mask(
     const torch::Tensor& logits,
     const torch::Tensor& cu_num_logits,

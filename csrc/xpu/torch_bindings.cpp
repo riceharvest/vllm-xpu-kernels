@@ -397,6 +397,11 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, xpu_ops) {
       "int rows_per_request) -> (Tensor, Tensor, Tensor)");
   xpu_ops.impl("compact_sampling_mask", torch::kXPU, &compact_sampling_mask);
 
+  xpu_ops.def(
+      "message_gate(Tensor! out, Tensor h, Tensor msg, Tensor down_w, "
+      "Tensor forget_w, Tensor gain_w, float eps) -> ()");
+  xpu_ops.impl("message_gate", torch::kXPU, &message_gate);
+
   // Virtual memory management on PyTorch's SYCL context, mirroring cuMem*:
   // reserve an address range, then map physical memory into it on demand.
   xpu_ops.def("vmm_granularity(int device_index) -> int");
