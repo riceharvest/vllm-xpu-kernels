@@ -472,6 +472,13 @@ void fused_input_norm(
     torch::Tensor& weight,
     torch::Tensor& bias);
 
+void softcap_silu_and_mul(
+    torch::Tensor& out,
+    const torch::Tensor& input,
+    double gate_cap,
+    double up_cap,
+    bool interleaved);
+
 std::tuple<torch::Tensor, torch::Tensor, torch::Tensor> compact_sampling_mask(
     const torch::Tensor& logits,
     const torch::Tensor& cu_num_logits,

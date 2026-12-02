@@ -419,6 +419,11 @@ TORCH_LIBRARY_EXPAND(TORCH_EXTENSION_NAME, xpu_ops) {
       "vmm_tensor_from_ptr(int ptr, int num_bytes, int device_index) -> "
       "Tensor");
   xpu_ops.impl("vmm_tensor_from_ptr", &vmm_tensor_from_ptr);
+
+  xpu_ops.def(
+      "softcap_silu_and_mul(Tensor(a!) out, Tensor input, "
+      "float gate_cap=4.0, float up_cap=25.0, bool interleaved=True) -> ()");
+  xpu_ops.impl("softcap_silu_and_mul", torch::kXPU, &softcap_silu_and_mul);
 }
 
 REGISTER_EXTENSION(TORCH_EXTENSION_NAME)
